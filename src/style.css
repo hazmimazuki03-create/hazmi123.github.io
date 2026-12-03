@@ -1,0 +1,1419 @@
+/*
+  VR Chess Academy: "The Listening Room".
+
+  The look is borrowed from high-end audio equipment: a pale bead-blasted
+  aluminium field, a graphite panel, a board in smoked and pale oak, and one
+  brass line for whatever is selected or live. Positions on a range (the
+  opponent's level, a move's rating, progress through a lesson) are shown on
+  an engraved scale of ticks with one lit marker.
+
+  One typeface, a short set of sizes. Rank comes from weight, case and rules.
+*/
+
+:root {
+  /* Aluminium: the light ground. */
+  --alu: #dadbd6;
+  --alu-hi: #e6e7e2;
+  --alu-lo: #cbccc6;
+  --alu-line: #a9aba5;
+  /* Ink: text on aluminium. */
+  --ink: #1b1c1e;
+  --ink-soft: #47494c;
+
+  /* Graphite: the dark panel and bar. */
+  --graphite: #1b1c1e;
+  --graphite-raised: #26282b;
+  --graphite-line: #3d3f42;
+  /* Pale: text on graphite. */
+  --pale: #edeee9;
+  --pale-soft: #babcb6;
+
+  /* Brass: the single accent. A deeper shade is used on the light ground. */
+  --brass: #c79f5a;
+  --brass-deep: #73541f;
+
+  /* The board. */
+  --oak-pale: #d9c4a1;
+  --oak-smoke: #5a4334;
+
+  /* Move ratings and categories, tuned to read on graphite. */
+  --good: #9ccfa4;
+  --fair: #e2c46b;
+  --poor: #e8a062;
+  --bad: #ef8275;
+  --cool: #86b7e8;
+  --rare: #c3a4e6;
+  /* The same meanings on the light ground. */
+  --bad-deep: #9b2c20;
+  --good-deep: #245c33;
+
+  /* Hint colours on the board: the same meaning in lessons and comments. */
+  --mark-control: #2f7fd1;
+  --mark-attack: #d1362f;
+  --mark-danger: #e08a1a;
+  --mark-support: #8a52c7;
+
+  /* Type scale. */
+  --text-label: 0.8125rem; /* 13px: spaced capitals */
+  --text-small: 0.9375rem; /* 15px */
+  --text-body: 1.0625rem; /* 17px */
+  --text-lead: 1.3125rem; /* 21px */
+  --text-title: 1.75rem; /* 28px */
+  --text-display: 2.125rem; /* 34px */
+
+  /* Buttons take their colours from these, so they adapt to light and dark grounds. */
+  --control-fg: var(--ink);
+  --control-line: #8d8f8a;
+  --control-hover: var(--alu-hi);
+  --primary-bg: var(--ink);
+  --primary-fg: var(--pale);
+  --focus: var(--brass-deep);
+
+  /* The fine grain of bead-blasted metal, as a small repeating noise tile. */
+  --bead-blast: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.1 0 0 0 0 0.11 0 0 0 -0.9 0.5'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --bar-height: 64px;
+
+  font-family: "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, sans-serif;
+  font-size: 100%;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--alu);
+  -webkit-font-smoothing: antialiased;
+  scrollbar-color: var(--alu-line) transparent;
+  scrollbar-width: thin;
+}
+
+/* On graphite, text and controls switch to the pale set. */
+.app-header,
+.side-panel,
+.lesson-bubble,
+.lesson-finished {
+  --control-fg: var(--pale);
+  --control-line: #56585b;
+  --control-hover: var(--graphite-raised);
+  --primary-bg: var(--pale);
+  --primary-fg: var(--ink);
+  --focus: var(--brass);
+  color: var(--pale);
+  background: var(--graphite);
+  scrollbar-color: #56585b transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-size: var(--text-body);
+  background-image: var(--bead-blast);
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+::selection {
+  background: var(--brass);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Controls ---------- */
+
+button,
+select {
+  font: inherit;
+  color: var(--control-fg);
+}
+
+button {
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--control-line);
+  border-radius: 2px;
+  background: transparent;
+  font-size: var(--text-small);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+
+button:hover:not(:disabled) {
+  background: var(--control-hover);
+  border-color: var(--control-fg);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+button.primary {
+  border-color: var(--primary-bg);
+  background: var(--primary-bg);
+  color: var(--primary-fg);
+  font-weight: 600;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--primary-bg);
+  border-color: var(--focus);
+}
+
+.link-button {
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  color: var(--control-fg);
+  font-size: var(--text-small);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.link-button:hover:not(:disabled) {
+  background: transparent;
+  text-decoration-thickness: 2px;
+}
+
+select {
+  min-height: 44px;
+  width: 100%;
+  padding: 0 2.4rem 0 0.9rem;
+  border: 1px solid var(--control-line);
+  border-radius: 2px;
+  background-color: var(--graphite-raised);
+  /* A small drawn chevron in place of the browser's own arrow. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23edeee9' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 0.75rem;
+  appearance: none;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+select option {
+  background: var(--graphite-raised);
+  color: var(--pale);
+}
+
+/* ---------- The engraved scale ---------- */
+
+.scale {
+  --step: 14px;
+  --tick: #6f716c;
+  --mark: var(--ink);
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  flex: none;
+}
+
+.scale-ticks {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--step) - 3px);
+  height: 30px;
+}
+
+.scale-ticks i {
+  width: 3px;
+  height: 14px;
+  background: var(--tick);
+}
+
+/* Every fifth tick is taller, as on a ruler. */
+.scale-ticks i:nth-of-type(5n) {
+  height: 20px;
+}
+
+/* The lit marker: taller than any tick, and doubled so it reads without colour. */
+.scale-marker {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 3px;
+  height: 30px;
+  background: var(--mark);
+  transform: translateX(calc(var(--lit, 0) * var(--step)));
+  transition: transform 420ms var(--ease-out);
+}
+
+.scale-marker::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  bottom: 0;
+  width: 3px;
+  height: 100%;
+  background: inherit;
+}
+
+/* The words engraved at each end of a scale. */
+.scale-end {
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+/* On the rating scale the ticks rise from worst to best. */
+.scale-rating {
+  --step: 16px;
+  --tick: #7b7d80;
+  --mark: var(--rating, var(--pale));
+  color: var(--pale-soft);
+}
+
+.scale-rating .scale-ticks i:nth-of-type(1) { height: 8px; }
+.scale-rating .scale-ticks i:nth-of-type(2) { height: 12px; }
+.scale-rating .scale-ticks i:nth-of-type(3) { height: 16px; }
+.scale-rating .scale-ticks i:nth-of-type(4) { height: 20px; }
+.scale-rating .scale-ticks i:nth-of-type(5) { height: 24px; }
+
+.scale-progress {
+  --step: 16px;
+  --tick: #7b7d80;
+  --mark: var(--brass);
+}
+
+/* ---------- Top bar ---------- */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: var(--bar-height);
+  padding: 10px 40px;
+}
+
+.app-header h1 {
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.app-nav {
+  display: flex;
+  gap: 4px;
+}
+
+.app-nav button {
+  padding: 0 1.4rem;
+  border-color: transparent;
+  color: var(--pale-soft);
+}
+
+.app-nav button.active {
+  background: var(--alu);
+  border-color: var(--alu);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- Play screen ---------- */
+
+.play-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 468px;
+  /* Fills the window under the bar; the panel scrolls, the board stays put. */
+  height: calc(100vh - var(--bar-height));
+}
+
+.plinth {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-width: 0;
+  padding: 24px 40px;
+  /* Bead-blasted aluminium: a very fine grain over a soft top-to-bottom shade. */
+  background:
+    var(--bead-blast),
+    linear-gradient(180deg, var(--alu-hi) 0%, var(--alu-lo) 100%);
+}
+
+/* The status line, board and level scale share one width. */
+.plinth > * {
+  width: min(100%, calc(100vh - var(--bar-height) - 200px), 640px);
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 1.1rem;
+}
+
+.status-headline {
+  font-size: var(--text-display);
+  font-weight: 300;
+  line-height: 1.15;
+}
+
+.status-detail {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.status-detail:empty {
+  display: none;
+}
+
+.status-check .status-headline,
+.status-error .status-headline {
+  color: var(--bad-deep);
+  font-weight: 500;
+}
+
+.status-over .status-headline {
+  font-weight: 500;
+}
+
+.level {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  white-space: nowrap;
+  color: var(--ink-soft);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---------- Board ---------- */
+
+.board-area {
+  position: relative;
+}
+
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  aspect-ratio: 1;
+  border: 10px solid var(--graphite);
+  border-radius: 3px;
+  box-shadow: 0 26px 46px -22px rgba(27, 28, 30, 0.55);
+  overflow: hidden;
+  user-select: none;
+  /* Lets a finger drag a piece instead of scrolling the page. */
+  touch-action: none;
+  /* Lets sizes inside the board be a share of its width (cqw units). */
+  container-type: inline-size;
+}
+
+/* Wood grain, drawn by an SVG noise filter stretched along one direction and
+   laid over the squares. It sits under the pieces and stays faint, so the
+   pieces and square names remain easy to read. */
+.board::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.11' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.08 0 0 0 0 0.05 0 0 0 -1.5 1.05'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 480px 480px;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* The 3D board: a square canvas the same size as the flat board. */
+.board3d {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  overflow: hidden;
+  /* No background of its own: the 3D board stands directly on the plinth. */
+  /* Lets a finger turn the board instead of scrolling the page. */
+  touch-action: none;
+  cursor: grab;
+}
+
+.board3d canvas {
+  display: block;
+}
+
+.square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+}
+
+.square.light {
+  background: var(--oak-pale);
+}
+
+.square.dark {
+  background: var(--oak-smoke);
+}
+
+/* Brass marks the last move, and more strongly the selected piece. */
+.square.last-move::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--brass);
+  opacity: 0.42;
+}
+
+.square.selected {
+  box-shadow: inset 0 0 0 0.7cqw var(--brass);
+}
+
+.square.in-check {
+  box-shadow: inset 0 0 0 0.9cqw var(--mark-attack);
+}
+
+/* A dot on empty squares the piece can move to. */
+.square.target::after {
+  content: "";
+  position: absolute;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: var(--graphite);
+  opacity: 0.38;
+}
+
+.square.dark.target::after {
+  background: var(--pale);
+  opacity: 0.5;
+}
+
+/* A ring around enemy pieces it can capture. */
+.square.target-capture::after {
+  content: "";
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  border: 0.7cqw solid var(--mark-attack);
+}
+
+.square.target,
+.square.target-capture {
+  cursor: pointer;
+}
+
+/* A frame, with a light tint, on a square that a hint or a lesson is talking
+   about. The wood stays visible underneath. */
+.square-mark {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 0.9cqw currentColor;
+  background: color-mix(in srgb, currentColor 26%, transparent);
+  pointer-events: none;
+}
+
+.mark-control { color: var(--mark-control); }
+.mark-attack { color: var(--mark-attack); }
+.mark-danger { color: var(--mark-danger); }
+.mark-support { color: var(--mark-support); }
+
+.coord {
+  position: absolute;
+  /* This app teaches square names, so they never shrink below 11px. */
+  font-size: max(11px, 2.3cqw);
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.rank-label {
+  top: 5%;
+  left: 6%;
+}
+
+.file-label {
+  bottom: 5%;
+  right: 7%;
+}
+
+.square.light .coord {
+  color: var(--oak-smoke);
+}
+
+.square.dark .coord {
+  color: var(--oak-pale);
+}
+
+.arrow-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.arrow-layer polygon {
+  fill-opacity: 0.9;
+  stroke: var(--pale);
+  stroke-opacity: 0.9;
+  stroke-width: 0.04;
+  stroke-linejoin: round;
+}
+
+.arrow-move { fill: var(--brass); }
+.arrow-control { fill: var(--mark-control); }
+.arrow-attack { fill: var(--mark-attack); }
+.arrow-danger { fill: var(--mark-danger); }
+.arrow-support { fill: var(--mark-support); }
+
+/* ---------- Pieces: drawn silhouettes ---------- */
+
+.piece {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 92%;
+  height: 92%;
+  stroke-linejoin: round;
+  cursor: grab;
+}
+
+.piece.white {
+  fill: #f4f0e6;
+  stroke: var(--graphite);
+  stroke-width: 2.2;
+}
+
+.piece.black {
+  fill: #202124;
+  stroke: #e9e3d3;
+  stroke-width: 2.2;
+}
+
+.piece.dragging {
+  opacity: 0.25;
+}
+
+.drag-ghost {
+  position: fixed;
+  z-index: 100;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* ---------- Side panel ---------- */
+
+/* The panel has a part that scrolls and a foot that always stays in view. */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 36px 8px;
+  overflow-y: auto;
+}
+
+/* Sections are separated by a rule, not boxed. */
+.panel-scroll > * {
+  padding: 24px 0;
+}
+
+/* Every visible section after the first visible one gets a rule above it. */
+.panel-scroll > :not([hidden]) ~ * {
+  border-top: 1px solid var(--graphite-line);
+}
+
+.side-panel h2 {
+  font-size: var(--text-lead);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.panel-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 36px 24px;
+  border-top: 1px solid var(--graphite-line);
+  background: var(--graphite);
+}
+
+/* The verdict on the last move, with its place on the rating scale. */
+.verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+}
+
+.verdict-words {
+  display: flex;
+  flex-direction: column;
+}
+
+.verdict-move {
+  color: var(--pale-soft);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict strong {
+  color: var(--rating);
+  font-size: var(--text-lead);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* ---------- Coach ---------- */
+
+.coach-intro {
+  margin-top: 0.4rem;
+  max-width: 34em;
+  color: var(--pale-soft);
+  font-size: var(--text-small);
+}
+
+.coach-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  margin-top: 1.2rem;
+}
+
+.coach-body:empty {
+  display: none;
+}
+
+.coach-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* The category name in spaced capitals, with how many moves it holds. */
+.coach-group h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--graphite-line);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.coach-group-count {
+  color: var(--pale-soft);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.coach-move {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  width: 100%;
+  min-height: 0;
+  padding: 14px 16px;
+  border-color: transparent;
+  background: var(--graphite-raised);
+  font-weight: 400;
+  text-align: left;
+}
+
+.coach-move strong {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.coach-move-reason {
+  color: var(--pale-soft);
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+
+/* A row turns pale, like a lit key, when it is looked at or when its piece
+   is the one picked up on the board. */
+.coach-move.lit,
+.coach-move:hover:not(:disabled),
+.coach-move:focus-visible {
+  background: var(--pale);
+  border-color: var(--pale);
+  color: var(--ink);
+}
+
+.coach-move.lit .coach-move-reason,
+.coach-move:hover .coach-move-reason,
+.coach-move:focus-visible .coach-move-reason {
+  color: var(--ink-soft);
+}
+
+.coach-move-ideas,
+.comment-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+}
+
+.coach-move-ideas span,
+.comment-ideas span {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  color: var(--brass);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.coach-move.lit .coach-move-ideas span,
+.coach-move:hover .coach-move-ideas span,
+.coach-move:focus-visible .coach-move-ideas span {
+  color: var(--brass-deep);
+}
+
+/* ---------- Commentary ---------- */
+
+.commentary-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  margin-top: 1rem;
+}
+
+.commentary-empty,
+.commentary-waiting {
+  color: var(--pale-soft);
+  font-size: var(--text-small);
+}
+
+/* Each rating has its own colour, set once here and reused below. */
+.comment { --rating: var(--pale); }
+.comment-sacrifice { --rating: var(--brass); }
+.comment-best { --rating: var(--good); }
+.comment-good { --rating: var(--good); }
+.comment-inaccuracy { --rating: var(--fair); }
+.comment-mistake { --rating: var(--poor); }
+.comment-blunder { --rating: var(--bad); }
+
+.comment-newest {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.comment-newest .comment-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.comment-move {
+  color: var(--pale-soft);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.comment-newest .comment-rating {
+  color: var(--rating);
+  font-size: var(--text-title);
+  font-weight: 300;
+  line-height: 1.15;
+}
+
+.comment-text {
+  max-width: 34em;
+  font-size: 1rem;
+}
+
+.commentary-earlier {
+  display: flex;
+  flex-direction: column;
+  max-height: 15rem;
+  overflow-y: auto;
+}
+
+.commentary-earlier .comment {
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--graphite-line);
+}
+
+.commentary-earlier .comment-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.commentary-earlier .comment-rating {
+  color: var(--rating);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.commentary-earlier .comment-text {
+  margin-top: 0.15rem;
+  color: var(--pale-soft);
+  font-size: var(--text-small);
+}
+
+/* ---------- Controls, settings, move list ---------- */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.game-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.field:first-child {
+  margin-top: 0;
+}
+
+.field select {
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.setup-description {
+  max-width: 34em;
+  color: var(--pale-soft);
+  font-size: var(--text-small);
+}
+
+.move-list-empty {
+  margin-top: 0.5rem;
+  color: var(--pale-soft);
+  font-size: var(--text-small);
+}
+
+.move-list ol {
+  max-height: 14rem;
+  margin-top: 0.6rem;
+  overflow-y: auto;
+}
+
+.move-list li {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr 1fr;
+  padding: 0.3rem 0;
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.move-number {
+  color: var(--pale-soft);
+}
+
+.move-inaccuracy { color: var(--fair); }
+.move-mistake { color: var(--poor); font-weight: 600; }
+.move-blunder { color: var(--bad); font-weight: 600; }
+
+/* ---------- Game summary ---------- */
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.summary h3 {
+  margin-top: 0.6rem;
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.summary-result {
+  font-size: var(--text-title);
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+.result-win { color: var(--good); }
+.result-loss { color: var(--bad); }
+
+.summary-stats {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem 1rem;
+  font-size: var(--text-small);
+}
+
+.summary-stats dt {
+  color: var(--pale-soft);
+}
+
+.summary-stats dd {
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-counts,
+.summary-pending {
+  color: var(--pale-soft);
+  font-size: var(--text-small);
+}
+
+.summary-mistakes,
+.summary-advice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  font-size: var(--text-small);
+}
+
+.summary-mistakes li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 14px 16px;
+  border-radius: 2px;
+  background: var(--graphite-raised);
+}
+
+.summary-advice li {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--graphite-line);
+}
+
+.summary-level {
+  padding: 14px 16px;
+  border: 1px solid var(--brass);
+  border-radius: 2px;
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.summary button {
+  align-self: flex-start;
+  margin-top: 0.4rem;
+}
+
+/* ---------- Promotion pop-up ---------- */
+
+.promotion-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(27, 28, 30, 0.62);
+  border-radius: 3px;
+}
+
+.promotion-box {
+  max-width: 26rem;
+  padding: 28px;
+  border-radius: 2px;
+  background: var(--alu-hi);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 26px 46px -22px rgba(27, 28, 30, 0.7);
+}
+
+.promotion-box h2 {
+  font-size: var(--text-lead);
+  font-weight: 500;
+}
+
+.promotion-box p {
+  margin-top: 0.5rem;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.promotion-choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 1.2rem 0 0.6rem;
+}
+
+.promotion-choices button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 12px 6px;
+  background: var(--oak-pale);
+  border-color: var(--oak-smoke);
+}
+
+.promotion-piece {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+}
+
+.promotion-piece .piece {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* ---------- Learn: lesson list ---------- */
+
+.lesson-list {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 48px 40px 64px;
+}
+
+.lesson-list h2 {
+  font-size: var(--text-display);
+  font-weight: 300;
+  line-height: 1.15;
+}
+
+.lesson-list-intro {
+  margin-top: 0.5rem;
+  max-width: 44em;
+  color: var(--ink-soft);
+}
+
+.lesson-section {
+  margin-top: 3rem;
+}
+
+.lesson-section h3 {
+  font-size: var(--text-lead);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.lesson-section-description {
+  margin-top: 0.15rem;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+/* Lessons are rows in a ruled list, two columns on a wide screen. */
+.lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr));
+  column-gap: 2.5rem;
+  margin-top: 1rem;
+}
+
+.lesson-card {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon title state"
+    "icon summary state";
+  align-items: center;
+  column-gap: 1rem;
+  width: 100%;
+  padding: 14px 8px;
+  border: none;
+  border-top: 1px solid var(--alu-line);
+  border-radius: 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.lesson-card:hover:not(:disabled) {
+  background: var(--alu-hi);
+  border-color: var(--alu-line);
+}
+
+.lesson-icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 2px;
+  background: var(--oak-smoke);
+}
+
+.lesson-icon .piece {
+  width: 82%;
+  height: 82%;
+  cursor: pointer;
+}
+
+/* A small four-square board for the lesson about the board itself. */
+.lesson-icon-board {
+  background: conic-gradient(
+    var(--oak-pale) 25%,
+    var(--oak-smoke) 0 50%,
+    var(--oak-pale) 0 75%,
+    var(--oak-smoke) 0
+  );
+}
+
+.lesson-card strong {
+  grid-area: title;
+  align-self: end;
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.lesson-summary {
+  grid-area: summary;
+  align-self: start;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.lesson-state {
+  grid-area: state;
+  color: var(--ink-soft);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.lesson-done .lesson-state {
+  color: var(--good-deep);
+}
+
+.lesson-finished {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding: 24px 28px;
+  border-radius: 2px;
+}
+
+/* ---------- Learn: inside a lesson ---------- */
+
+.lesson-screen {
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* One column: the instruction plate, then the board, both the same width. */
+.lesson-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  /* Leaves room for the bar and the plate so the board still fits on screen. */
+  width: min(100%, max(20rem, calc(100vh - var(--bar-height) - 21.5rem)), 640px);
+}
+
+.lesson-bubble {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  /* Tall enough for most steps, so the board does not jump between them. */
+  min-height: 10.5rem;
+  padding: 20px 24px;
+  border-radius: 2px;
+  box-shadow: 0 18px 30px -18px rgba(27, 28, 30, 0.6);
+}
+
+/* A small pointer aims the plate at the board below it. */
+.lesson-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  background: var(--graphite);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.lesson-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.lesson-title {
+  font-size: var(--text-lead);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.lesson-step-count {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  color: var(--pale-soft);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-text {
+  max-width: 38em;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.lesson-feedback {
+  padding: 12px 16px;
+  border: 1px solid var(--good);
+  border-radius: 2px;
+  font-size: 1rem;
+}
+
+.feedback-retry {
+  border-color: var(--poor);
+}
+
+.lesson-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Pushes the buttons to the bottom of the plate. */
+  margin-top: auto;
+}
+
+/* The middle of the button row stretches, sending Next to the right edge. */
+.lesson-buttons .lesson-moves {
+  flex: 1;
+  text-align: center;
+}
+
+.lesson-moves {
+  color: var(--pale-soft);
+  font-size: var(--text-small);
+}
+
+.lesson-complete h2 {
+  font-size: var(--text-title);
+  font-weight: 300;
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 960px) {
+  .app-header {
+    padding: 10px 16px;
+  }
+
+  .app-header h1 {
+    font-size: var(--text-label);
+    letter-spacing: 0.12em;
+  }
+
+  .app-nav button {
+    padding: 0 1rem;
+  }
+
+  /* The board and the panel stack, and the page scrolls as a whole. */
+  .play-screen {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .plinth {
+    padding: 20px 16px 28px;
+  }
+
+  /* The board takes the full width, so its edges line up with the bar and panel. */
+  .plinth > * {
+    width: 100%;
+  }
+
+  .status-headline {
+    font-size: var(--text-title);
+  }
+
+  .panel-scroll {
+    padding: 0 16px 8px;
+    overflow-y: visible;
+  }
+
+  /* On a phone the verdict and buttons come first, straight under the board. */
+  .panel-foot {
+    order: -1;
+    padding: 18px 16px;
+    border-top: none;
+    border-bottom: 1px solid var(--graphite-line);
+  }
+
+  .lesson-list {
+    padding: 28px 16px 48px;
+  }
+
+  .lesson-list h2 {
+    font-size: var(--text-title);
+  }
+
+  .lesson-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lesson-screen {
+    padding: 16px;
+  }
+
+  .lesson-column {
+    width: min(100%, 640px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scale-marker,
+  button {
+    transition: none;
+  }
+}
